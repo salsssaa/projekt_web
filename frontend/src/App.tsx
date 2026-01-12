@@ -1,35 +1,79 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React, { useEffect, useState } from 'react';
+import FullCalendar from '@fullcalendar/react';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import timeGridPlugin from '@fullcalendar/timegrid';
+import interactionPlugin from '@fullcalendar/interaction';
+import { eventsService, Event } from './api/eventsService';
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+const App: React.FC = () => {
+  const [events, setEvents] = useState<Event[]>([]);
+
+  useEffect(() => {
+    loadEvents();
+  }, []);
+
+  const loadEvents = async () => {
+    try {
+      const data = await eventsService.getAll('2023-11-01', '2023-11-30');
+      setEvents(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleDateSelect = (selectInfo: any) => {
+    const title = prompt('Nazwa wydarzenia:');
+    if (title) {
+      const newEvent: Event = {
+        title,
+        start: selectInfo.startStr,
+        end: selectInfo.endStr,
+        all_day: selectInfo.allDay,
+        color: '#3788d8'
+      };
+      eventsService.create(newEvent).then(() => loadEvents());
+    }
+  };
+
+  const handleEventClick = (clickInfo: any) => {
+    if (window.confirm('Usunąć wydarzenie?')) {
+      eventsService.delete(Number(clickInfo.event.id)).then(() => loadEvents());
+    }
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+    <div className="app-container">
+      <aside className="sidebar">
+        <div className="logo">Kalendarz</div>
+        <button className="add-btn" onClick={() => {}}>
+          + DODAJ
         </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+        <div className="calendar-list">
+          <h3>Moje Kalendarze</h3>
+          <label><input type="checkbox" defaultChecked /> Dom</label>
+          <label><input type="checkbox" defaultChecked /> Praca</label>
+        </div>
+      </aside>
 
-export default App
+      <main className="calendar-main">
+        <FullCalendar
+          plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+          initialView="dayGridMonth"
+          headerToolbar={{
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+          }}
+          events={events}
+          selectable={true}
+          select={handleDateSelect}
+          eventClick={handleEventClick}
+          locale="pl"
+        />
+      </main>
+    </div>
+  );
+};
+
+export default App;

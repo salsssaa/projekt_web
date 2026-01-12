@@ -3,7 +3,7 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import { eventsService, Event } from './api/eventsService';
+import { eventsService, type Event } from './api/eventsService';
 import './App.css';
 
 const App: React.FC = () => {
@@ -15,7 +15,10 @@ const App: React.FC = () => {
 
   const loadEvents = async () => {
     try {
-      const data = await eventsService.getAll('2023-11-01', '2023-11-30');
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+      const end = new Date(now.getFullYear(), now.getMonth() + 2, 0).toISOString();
+      const data = await eventsService.getAll(start, end);
       setEvents(data);
     } catch (error) {
       console.error(error);
@@ -46,7 +49,7 @@ const App: React.FC = () => {
     <div className="app-container">
       <aside className="sidebar">
         <div className="logo">Kalendarz</div>
-        <button className="add-btn" onClick={() => {}}>
+        <button className="add-btn" onClick={() => { }}>
           + DODAJ
         </button>
         <div className="calendar-list">
@@ -65,7 +68,7 @@ const App: React.FC = () => {
             center: 'title',
             right: 'dayGridMonth,timeGridWeek,timeGridDay'
           }}
-          events={events}
+          events={events.map(e => ({ ...e, id: String(e.id) }))}
           selectable={true}
           select={handleDateSelect}
           eventClick={handleEventClick}

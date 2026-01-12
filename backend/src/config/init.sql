@@ -1,0 +1,46 @@
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS calendars (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  description TEXT,
+  color VARCHAR(7) DEFAULT '#3788d8',
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS categories (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  color VARCHAR(7) DEFAULT '#3788d8',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS events (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  "start" TIMESTAMP NOT NULL,
+  "end" TIMESTAMP NOT NULL,
+  all_day BOOLEAN DEFAULT FALSE,
+  category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+  calendar_id INTEGER REFERENCES calendars(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_events_start ON events("start");
+CREATE INDEX IF NOT EXISTS idx_events_end ON events("end");
+CREATE INDEX IF NOT EXISTS idx_events_title ON events(title);
+
+INSERT INTO categories (name, color) VALUES 
+  ('Praca', '#ef4444'),
+  ('Osobiste', '#22c55e'),
+  ('Spotkanie', '#3b82f6'),
+  ('Ważne', '#f59e0b')
+ON CONFLICT DO NOTHING;

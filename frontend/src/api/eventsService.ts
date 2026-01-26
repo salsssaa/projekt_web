@@ -2,16 +2,19 @@ import api from './axios';
 
 // Definicja struktury wydarzenia zgodnie z opisem bazy danych w dokumentacji
 export interface Event {
-  id?: number;                
-  title: string;              
-  start: string;              
-  end: string;                
-  all_day: boolean;           
-  description?: string;       
-  color?: string;             
-  user_id?: number;           
+  id?: number;
+  title: string;
+  start: string;
+  end: string;
+  all_day: boolean;
+  description?: string;
+  color?: string;
+  category_id?: number;
+  calendar_id?: number;
+  created_at?: string;
+  updated_at?: string;
 }
- 
+
 export const eventsService = {
   getAll: async (start: string, end: string) => {
     const response = await api.get<Event[]>(`/events?start=${start}&end=${end}`);

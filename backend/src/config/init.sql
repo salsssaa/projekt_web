@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS calendars (
 
 CREATE TABLE IF NOT EXISTS categories (
   id SERIAL PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
+  name VARCHAR(100) NOT NULL UNIQUE,
   color VARCHAR(7) DEFAULT '#3788d8',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -43,4 +43,4 @@ INSERT INTO categories (name, color) VALUES
   ('Osobiste', '#22c55e'),
   ('Spotkanie', '#3b82f6'),
   ('Ważne', '#f59e0b')
-ON CONFLICT DO NOTHING;
+ON CONFLICT (name) DO NOTHING;
